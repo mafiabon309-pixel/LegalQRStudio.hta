@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      background: #e9ecef;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 15px;
+      margin: 0;
+    }
+    .toolbar {
+      background: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      margin-bottom: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      max-width: 8.5in;
+    }
+    .toolbar button {
+      padding: 6px 10px;
+      font-size: 13.5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #f8f9fa;
+      cursor: pointer;
+    }
+    .toolbar button:hover {
+      background: #e2e6ea;
+    }
+    .btn-print {
+      background: #0d6efd !important;
+      color: white !important;
+      border: none !important;
+      font-weight: bold;
+    }
+    .btn-lang {
+      background: #198754 !important;
+      color: white !important;
+      border: none !important;
+      font-weight: bold;
+    }
+    .btn-pic {
+      background: #6f42c1 !important;
+      color: white !important;
+      border: none !important;
+      font-weight: bold;
+    }
+    .btn-danger {
+      background: #dc3545 !important;
+      color: white !important;
+      border: none !important;
+    }
+    .char-badge {
+      font-size: 12.5px;
+      padding: 5px 9px;
+      background: #f1f3f5;
+      border-radius: 4px;
+      border: 1px solid #dee2e6;
+      font-weight: bold;
+      color: #212529;
+    }
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: #ccc;
+      margin: 0 3px;
+    }
+
+    /* Legal Size Page (8.5in x 14in) */
+    .legal-page {
+      position: relative;
+      width: 8.5in;
+      min-height: 14in;
+      background: white;
+      padding: 0.6in;
+      box-sizing: border-box;
+      box-shadow: 0 0 12px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    #editor {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      min-height: 12.6in;
+      border: 1px dashed #ccc;
+      padding: 12px;
+      font-size: 18px;
+      line-height: 1.7;
+      outline: none;
+      white-space: pre-wrap;
+      direction: ltr;
+      text-align: left;
+      box-sizing: border-box;
+      background: transparent;
+    }
+    .urdu-mode {
+      direction: rtl !important;
+      text-align: right !important;
+      font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', Tahoma, Arial, sans-serif !important;
+    }
+
+    /* Free-Move QR Box */
+    #qrBox {
+      position: absolute;
+      bottom: 45px;
+      right: 55px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px dashed #0d6efd;
+      padding: 6px;
+      border-radius: 6px;
+      cursor: grab;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      z-index: 15;
+    }
+    #qrBox:active {
+      cursor: grabbing;
+      border-style: solid;
+    }
+    #qrcode {
+      display: block;
+    }
+    #qrcode img, #qrcode canvas {
+      display: block;
+    }
+
+    /* Free-Move & Resizable Picture Box */
+    #picBox {
+      position: absolute;
+      top: 80px;
+      left: 80px;
+      width: 180px;
+      display: none;
+      border: 1px dashed #6f42c1;
+      cursor: grab;
+      user-select: none;
+      z-index: 10;
+      box-sizing: border-box;
+    }
+    #picBox:active {
+      cursor: grabbing;
+      border-style: solid;
+    }
+    #userPic {
+      width: 100%;
+      height: auto;
+      display: block;
+      opacity: 1 !important;
+      filter: none !important;
+      pointer-events: none;
+    }
+    #picResize {
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      width: 14px;
+      height: 14px;
+      background: #6f42c1;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      cursor: nwse-resize;
+    }
+
+    /* Print Mode */
+    @media print {
+      body { background: white; padding: 0; }
+      .toolbar { display: none !important; }
+      .legal-page { box-shadow: none; width: 100%; margin: 0; padding: 0.5in; }
+      #editor { border: none; padding: 0; }
+      #qrBox { border: none; box-shadow: none; background: transparent; padding: 0; }
+      #picBox { border: none; }
+      #picResize { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <!-- Text Controls -->
+    <button onmousedown="event.preventDefault(); formatText('bold')" title="Bold"><b>B</b></button>
+    <button onmousedown="event.preventDefault(); formatText('italic')" title="Italic"><i>I</i></button>
+    <button onmousedown="event.preventDefault(); formatText('underline')" title="Underline"><u>U</u></button>
+    <button onmousedown="event.preventDefault(); changeSelectedFontSize(-2)" title="Selected Text Chota Karein">A-</button>
+    <button onmousedown="event.preventDefault(); changeSelectedFontSize(2)" title="Selected Text Bada Karein">A+</button>
+
+    <!-- Line Gap Controls -->
+    <button onmousedown="event.preventDefault(); changeLineGap(-0.15)" title="Lines Ka Gap Kam Karein">Line -</button>
+    <button onmousedown="event.preventDefault(); changeLineGap(0.15)" title="Lines Ka Gap Barhayein">Line +</button>
+
+    <span class="char-badge" id="charCount">0 / 1100</span>
+
+    <div class="divider"></div>
+
+    <!-- Language -->
+    <button class="btn-lang" id="langBtn" onclick="toggleLanguage()">🌐 English</button>
+
+    <div class="divider"></div>
+
+    <!-- Picture Controls -->
+    <input type="file" id="picInput" accept="image/*" style="display:none" onchange="loadPicture(event)">
+    <button class="btn-pic" onclick="document.getElementById('picInput').click()">🖼️ Add Pic</button>
+    <button id="picLayerBtn" onclick="togglePicLayer()" style="display:none">Pic: Text Ke Upar</button>
+    <button id="picDelBtn" class="btn-danger" onclick="removePic()" style="display:none" title="Pic Hatayein">✖</button>
+
+    <div class="divider"></div>
+
+    <!-- QR Controls -->
+    <button onclick="changeQRSize(-20)" title="QR Chota Karein">QR -</button>
+    <button onclick="changeQRSize(20)" title="QR Bada Karein">QR +</button>
+    <button onclick="resetQRPos()" title="QR Ko Default Jagah Bhejein">Reset QR</button>
+
+    <div class="divider"></div>
+
+    <!-- Print -->
+    <button class="btn-print" onclick="window.print()">🖨️ Print</button>
+  </div>
+
+  <div class="legal-page" id="legalPage">
+    <div id="editor" contenteditable="true" oninput="updateQR()">Yahan apna text likhein...</div>
+
+    <!-- Draggable & Resizable Picture -->
+    <div id="picBox">
+      <img id="userPic" src="" alt="Uploaded">
+      <div id="picResize" title="Kone se pakar kar chota/bada karein"></div>
+    </div>
+
+    <!-- Draggable QR -->
+    <div id="qrBox">
+      <div id="qrcode"></div>
+    </div>
+  </div>
+
+  <script>
+    var currentQRSize = 150;
+    var maxQRSize = 300;
+    var currentLineGap = 1.7;
+    var isUrdu = false;
+    var isPicBehind = false;
+    var lastValidQRHtml = "";
+
+    var editor = document.getElementById("editor");
+    var legalPage = document.getElementById("legalPage");
+    var qrBox = document.getElementById("qrBox");
+    var picBox = document.getElementById("picBox");
+    var userPic = document.getElementById("userPic");
+    var picResize = document.getElementById("picResize");
+    var charCountEl = document.getElementById("charCount");
+
+    function formatText(command) {
+      document.execCommand(command, false, null);
+      updateQR();
+    }
+
+    function changeSelectedFontSize(step) {
+      var sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+
+      var range = sel.getRangeAt(0);
+      if (!editor.contains(range.commonAncestorContainer)) return;
+
+      var span = document.createElement("span");
+      var parentEl = range.commonAncestorContainer.nodeType === 3
+        ? range.commonAncestorContainer.parentElement
+        : range.commonAncestorContainer;
+
+      var baseSize = parseFloat(window.getComputedStyle(parentEl).fontSize) || 18;
+      var newSize = Math.min(60, Math.max(10, baseSize + step));
+      span.style.fontSize = newSize + "px";
+
+      try {
+        range.surroundContents(span);
+        sel.removeAllRanges();
+        var newRange = document.createRange();
+        newRange.selectNodeContents(span);
+        sel.addRange(newRange);
+      } catch (e) {
+        document.execCommand("fontSize", false, step > 0 ? "5" : "2");
+      }
+      updateQR();
+    }
+
+    function changeLineGap(step) {
+      currentLineGap = Math.min(3.5, Math.max(1.0, +(currentLineGap + step).toFixed(2)));
+      editor.style.lineHeight = currentLineGap;
+      editor.focus();
+    }
+
+    function toggleLanguage() {
+      isUrdu = !isUrdu;
+      var btn = document.getElementById("langBtn");
+      if (isUrdu) {
+        editor.classList.add("urdu-mode");
+        if (currentLineGap < 2.0) {
+          currentLineGap = 2.1;
+          editor.style.lineHeight = currentLineGap;
+        }
+        btn.innerHTML = "🌐 اردو (Urdu)";
+      } else {
+        editor.classList.remove("urdu-mode");
+        btn.innerHTML = "🌐 English";
+      }
+      editor.focus();
+    }
+
+    function loadPicture(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        userPic.src = e.target.result;
+        picBox.style.display = "block";
+        picBox.style.width = "180px";
+        picBox.style.left = "80px";
+        picBox.style.top = "80px";
+        isPicBehind = false;
+        picBox.style.zIndex = "10";
+        document.getElementById("picLayerBtn").style.display = "inline-block";
+        document.getElementById("picLayerBtn").innerText = "Pic: Text Ke Upar";
+        document.getElementById("picDelBtn").style.display = "inline-block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function togglePicLayer() {
+      isPicBehind = !isPicBehind;
+      var btn = document.getElementById("picLayerBtn");
+      if (isPicBehind) {
+        picBox.style.zIndex = "1";
+        btn.innerText = "Pic: Text Ke Neeche";
+      } else {
+        picBox.style.zIndex = "10";
+        btn.innerText = "Pic: Text Ke Upar";
+      }
+    }
+
+    function removePic() {
+      picBox.style.display = "none";
+      userPic.src = "";
+      document.getElementById("picInput").value = "";
+      document.getElementById("picLayerBtn").style.display = "none";
+      document.getElementById("picDelBtn").style.display = "none";
+    }
+
+    function changeQRSize(step) {
+      currentQRSize = Math.min(maxQRSize, Math.max(60, currentQRSize + step));
+      updateQR();
+    }
+
+    function resetQRPos() {
+      qrBox.style.left = "auto";
+      qrBox.style.top = "auto";
+      qrBox.style.right = "55px";
+      qrBox.style.bottom = "45px";
+    }
+
+    function quickCode(str) {
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).toUpperCase();
+    }
+
+    function buildLowDensityPayload(text) {
+      if (!text) return "DOC:EMPTY";
+      var clean = text.replace(/\s+/g, " ").trim();
+      if (clean.length <= 45) return clean;
+      var head = clean.slice(0, 24);
+      var tail = clean.slice(-14);
+      return head + ".." + tail + "#" + clean.length + "-" + quickCode(clean);
+    }
+
+    function renderQRCodeSafe(targetEl, payload, size) {
+      targetEl.innerHTML = "";
+      new QRCode(targetEl, {
+        text: payload,
+        width: size,
+        height: size,
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+
+    function updateQR() {
+      var rawText = editor.innerText.replace(/\u00A0/g, " ").trim();
+      var len = rawText.length;
+
+      charCountEl.innerText = len + " / 1100";
+      charCountEl.style.color = len > 1100 ? "#dc3545" : "#212529";
+
+      var qrContainer = document.getElementById("qrcode");
+      var payload = buildLowDensityPayload(rawText);
+
+      try {
+        renderQRCodeSafe(qrContainer, payload, currentQRSize);
+        if (qrContainer.innerHTML.trim() !== "") {
+          lastValidQRHtml = qrContainer.innerHTML;
+        } else if (lastValidQRHtml) {
+          qrContainer.innerHTML = lastValidQRHtml;
+        }
+      } catch (err) {
+        if (lastValidQRHtml) {
+          qrContainer.innerHTML = lastValidQRHtml;
+        }
+      }
+    }
+
+    function makeDraggable(el) {
+      var isDragging = false;
+      var offsetX = 0;
+      var offsetY = 0;
+
+      el.addEventListener("mousedown", function(e) {
+        if (e.target === picResize) return;
+        isDragging = true;
+        var pageRect = legalPage.getBoundingClientRect();
+        var boxRect = el.getBoundingClientRect();
+
+        el.style.left = (boxRect.left - pageRect.left) + "px";
+        el.style.top = (boxRect.top - pageRect.top) + "px";
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+
+        offsetX = e.clientX - boxRect.left;
+        offsetY = e.clientY - boxRect.top;
+        e.preventDefault();
+      });
+
+      document.addEventListener("mousemove", function(e) {
+        if (!isDragging) return;
+        var pageRect = legalPage.getBoundingClientRect();
+        var boxRect = el.getBoundingClientRect();
+
+        var newLeft = e.clientX - pageRect.left - offsetX;
+        var newTop = e.clientY - pageRect.top - offsetY;
+
+        var maxLeft = legalPage.clientWidth - boxRect.width;
+        var maxTop = legalPage.clientHeight - boxRect.height;
+
+        el.style.left = Math.max(0, Math.min(maxLeft, newLeft)) + "px";
+        el.style.top = Math.max(0, Math.min(maxTop, newTop)) + "px";
+      });
+
+      document.addEventListener("mouseup", function() {
+        isDragging = false;
+      });
+    }
+
+    // Picture Corner Resize Logic (Bina kisi maximum limit ke)
+    (function enablePicResize() {
+      var isResizing = false;
+      var startX = 0;
+      var startWidth = 0;
+
+      picResize.addEventListener("mousedown", function(e) {
+        isResizing = true;
+        startX = e.clientX;
+        startWidth = picBox.offsetWidth;
+        e.stopPropagation();
+        e.preventDefault();
+      });
+
+      document.addEventListener("mousemove", function(e) {
+        if (!isResizing) return;
+        var newWidth = startWidth + (e.clientX - startX);
+        newWidth = Math.max(30, newWidth);
+        picBox.style.width = newWidth + "px";
+      });
+
+      document.addEventListener("mouseup", function() {
+        isResizing = false;
+      });
+    })();
+
+    makeDraggable(qrBox);
+    makeDraggable(picBox);
+    updateQR();
+  </script>
+
+</body>
+</html>
