@@ -217,6 +217,24 @@
 
     <div class="divider"></div>
 
+    <!-- Picture Controls -->
+    <input type="file" id="picInput" accept="image/*" style="display:none" onchange="loadPicture(event)">
+    <button class="btn-pic" onclick="document.getElementById('picInput').click()">🖼️ Add Pic</button>
+    <button id="picLayerBtn" onclick="togglePicLayer()" style="display:none">Pic: Text Ke Upar</button>
+    <button id="picDelBtn" class="btn-danger" onclick="removePic()" style="display:none" title="Pic Hatayein">✖</button>
+
+
+    <div class="divider"></div>
+
+    <!-- Picture Controls -->
+    <input type="file" id="picInput" accept="image/*" style="display:none" onchange="loadPicture(event)">
+    <button class="btn-pic" onclick="document.getElementById('picInput').click()">🖼️ Add Pic</button>
+    <button id="picLayerBtn" onclick="togglePicLayer()" style="display:none">Pic: Text Ke Upar</button>
+    <button id="picDelBtn" class="btn-danger" onclick="removePic()" style="display:none" title="Pic Hatayein">✖</button>
+
+
+    <div class="divider"></div>
+
     <!-- QR Controls -->
     <button onclick="changeQRSize(-20)" title="QR Chota Karein">QR -</button>
     <button onclick="changeQRSize(20)" title="QR Bada Karein">QR +</button>
@@ -236,6 +254,20 @@
       <img id="userPic" src="" alt="Uploaded">
       <div id="picResize" title="Kone se pakar kar chota/bada karein"></div>
     </div>
+
+    <!-- Draggable & Resizable Picture -->
+    <div id="picBox">
+      <img id="userPic" src="" alt="Uploaded">
+      <div id="picResize" title="Kone se pakar kar chota/bada karein"></div>
+    </div>
+
+
+    <!-- Draggable & Resizable Picture -->
+    <div id="picBox">
+      <img id="userPic" src="" alt="Uploaded">
+      <div id="picResize" title="Kone se pakar kar chota/bada karein"></div>
+    </div>
+
 
     <!-- Draggable QR -->
     <div id="qrBox">
