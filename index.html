@@ -59,6 +59,15 @@
       color: white !important;
       border: none !important;
     }
+    .pic-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f3effb;
+      padding: 3px 6px;
+      border-radius: 5px;
+      border: 1px solid #d8c8f5;
+    }
     .char-badge {
       font-size: 12.5px;
       padding: 5px 9px;
@@ -90,10 +99,9 @@
       position: relative;
       z-index: 5;
       width: 100%;
-      min-height: 12.8in;
-      border: none;
-      padding: 0;
-      margin: 0;
+      min-height: 12.6in;
+      border: 1px dashed #ccc;
+      padding: 12px;
       font-size: 18px;
       line-height: 1.7;
       outline: none;
@@ -137,11 +145,9 @@
       display: block;
     }
 
-    /* Free-Move & Resizable Picture Box */
-    #picBox {
+    /* Free-Move & Resizable Picture Boxes */
+    .pic-box {
       position: absolute;
-      top: 80px;
-      left: 80px;
       width: 180px;
       display: none;
       border: 1px dashed #6f42c1;
@@ -150,11 +156,11 @@
       z-index: 10;
       box-sizing: border-box;
     }
-    #picBox:active {
+    .pic-box:active {
       cursor: grabbing;
       border-style: solid;
     }
-    #userPic {
+    .pic-box img {
       width: 100%;
       height: auto;
       display: block;
@@ -162,7 +168,7 @@
       filter: none !important;
       pointer-events: none;
     }
-    #picResize {
+    .pic-resize {
       position: absolute;
       right: -6px;
       bottom: -6px;
@@ -181,8 +187,8 @@
       .legal-page { box-shadow: none; width: 100%; margin: 0; padding: 0.5in; }
       #editor { border: none; padding: 0; }
       #qrBox { border: none; box-shadow: none; background: transparent; padding: 0; }
-      #picBox { border: none; }
-      #picResize { display: none !important; }
+      .pic-box { border: none; }
+      .pic-resize { display: none !important; }
     }
   </style>
 </head>
@@ -203,35 +209,9 @@
     <span class="char-badge" id="charCount">0 / 1100</span>
 
     <div class="divider"></div>
-    
+
     <!-- Language -->
     <button class="btn-lang" id="langBtn" onclick="toggleLanguage()">🌐 English</button>
-
-    <div class="divider"></div>
-
-    <!-- Picture Controls -->
-    <input type="file" id="picInput" accept="image/*" style="display:none" onchange="loadPicture(event)">
-    <button class="btn-pic" onclick="document.getElementById('picInput').click()">🖼️ Add Pic</button>
-    <button id="picLayerBtn" onclick="togglePicLayer()" style="display:none">Pic: Text Ke Upar</button>
-    <button id="picDelBtn" class="btn-danger" onclick="removePic()" style="display:none" title="Pic Hatayein">✖</button>
-
-    <div class="divider"></div>
-
-    <!-- Picture Controls -->
-    <input type="file" id="picInput" accept="image/*" style="display:none" onchange="loadPicture(event)">
-    <button class="btn-pic" onclick="document.getElementById('picInput').click()">🖼️ Add Pic</button>
-    <button id="picLayerBtn" onclick="togglePicLayer()" style="display:none">Pic: Text Ke Upar</button>
-    <button id="picDelBtn" class="btn-danger" onclick="removePic()" style="display:none" title="Pic Hatayein">✖</button>
-
-
-    <div class="divider"></div>
-
-    <!-- Picture Controls -->
-    <input type="file" id="picInput" accept="image/*" style="display:none" onchange="loadPicture(event)">
-    <button class="btn-pic" onclick="document.getElementById('picInput').click()">🖼️ Add Pic</button>
-    <button id="picLayerBtn" onclick="togglePicLayer()" style="display:none">Pic: Text Ke Upar</button>
-    <button id="picDelBtn" class="btn-danger" onclick="removePic()" style="display:none" title="Pic Hatayein">✖</button>
-
 
     <div class="divider"></div>
 
@@ -244,30 +224,55 @@
 
     <!-- Print -->
     <button class="btn-print" onclick="window.print()">🖨️ Print</button>
+
+    <!-- 3 Pictures Controls -->
+    <div style="width: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px;">
+      <!-- Pic 1 -->
+      <div class="pic-group">
+        <input type="file" id="picInput1" accept="image/*" style="display:none" onchange="loadPicture(event, 1)">
+        <button class="btn-pic" onclick="document.getElementById('picInput1').click()">🖼️ Pic 1</button>
+        <button id="picLayerBtn1" onclick="togglePicLayer(1)" style="display:none">Upar</button>
+        <button id="picDelBtn1" class="btn-danger" onclick="removePic(1)" style="display:none" title="Pic 1 Hatayein">✖</button>
+      </div>
+
+      <!-- Pic 2 -->
+      <div class="pic-group">
+        <input type="file" id="picInput2" accept="image/*" style="display:none" onchange="loadPicture(event, 2)">
+        <button class="btn-pic" onclick="document.getElementById('picInput2').click()">🖼️ Pic 2</button>
+        <button id="picLayerBtn2" onclick="togglePicLayer(2)" style="display:none">Upar</button>
+        <button id="picDelBtn2" class="btn-danger" onclick="removePic(2)" style="display:none" title="Pic 2 Hatayein">✖</button>
+      </div>
+
+      <!-- Pic 3 -->
+      <div class="pic-group">
+        <input type="file" id="picInput3" accept="image/*" style="display:none" onchange="loadPicture(event, 3)">
+        <button class="btn-pic" onclick="document.getElementById('picInput3').click()">🖼️ Pic 3</button>
+        <button id="picLayerBtn3" onclick="togglePicLayer(3)" style="display:none">Upar</button>
+        <button id="picDelBtn3" class="btn-danger" onclick="removePic(3)" style="display:none" title="Pic 3 Hatayein">✖</button>
+      </div>
+    </div>
   </div>
 
   <div class="legal-page" id="legalPage">
     <div id="editor" contenteditable="true" oninput="updateQR()">Yahan apna text likhein...</div>
 
-    <!-- Draggable & Resizable Picture -->
-    <div id="picBox">
-      <img id="userPic" src="" alt="Uploaded">
-      <div id="picResize" title="Kone se pakar kar chota/bada karein"></div>
+    <!-- Draggable & Resizable Picture 1 -->
+    <div id="picBox1" class="pic-box" style="top: 80px; left: 80px;">
+      <img id="userPic1" src="" alt="Uploaded 1">
+      <div id="picResize1" class="pic-resize" title="Kone se pakar kar chota/bada karein"></div>
     </div>
 
-    <!-- Draggable & Resizable Picture -->
-    <div id="picBox">
-      <img id="userPic" src="" alt="Uploaded">
-      <div id="picResize" title="Kone se pakar kar chota/bada karein"></div>
+    <!-- Draggable & Resizable Picture 2 -->
+    <div id="picBox2" class="pic-box" style="top: 80px; left: 300px;">
+      <img id="userPic2" src="" alt="Uploaded 2">
+      <div id="picResize2" class="pic-resize" title="Kone se pakar kar chota/bada karein"></div>
     </div>
 
-
-    <!-- Draggable & Resizable Picture -->
-    <div id="picBox">
-      <img id="userPic" src="" alt="Uploaded">
-      <div id="picResize" title="Kone se pakar kar chota/bada karein"></div>
+    <!-- Draggable & Resizable Picture 3 -->
+    <div id="picBox3" class="pic-box" style="top: 80px; left: 520px;">
+      <img id="userPic3" src="" alt="Uploaded 3">
+      <div id="picResize3" class="pic-resize" title="Kone se pakar kar chota/bada karein"></div>
     </div>
-
 
     <!-- Draggable QR -->
     <div id="qrBox">
@@ -280,15 +285,17 @@
     var maxQRSize = 300;
     var currentLineGap = 1.7;
     var isUrdu = false;
-    var isPicBehind = false;
+    var picBehindState = { 1: false, 2: false, 3: false };
+    var defaultPicPositions = {
+      1: { left: "80px", top: "80px" },
+      2: { left: "300px", top: "80px" },
+      3: { left: "520px", top: "80px" }
+    };
     var lastValidQRHtml = "";
 
     var editor = document.getElementById("editor");
     var legalPage = document.getElementById("legalPage");
     var qrBox = document.getElementById("qrBox");
-    var picBox = document.getElementById("picBox");
-    var userPic = document.getElementById("userPic");
-    var picResize = document.getElementById("picResize");
     var charCountEl = document.getElementById("charCount");
 
     function formatText(command) {
@@ -347,43 +354,50 @@
       editor.focus();
     }
 
-    function loadPicture(event) {
+    function loadPicture(event, num) {
       var file = event.target.files[0];
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function(e) {
-        userPic.src = e.target.result;
-        picBox.style.display = "block";
-        picBox.style.width = "180px";
-        picBox.style.left = "80px";
-        picBox.style.top = "80px";
-        isPicBehind = false;
-        picBox.style.zIndex = "10";
-        document.getElementById("picLayerBtn").style.display = "inline-block";
-        document.getElementById("picLayerBtn").innerText = "Pic: Text Ke Upar";
-        document.getElementById("picDelBtn").style.display = "inline-block";
+        var pBox = document.getElementById("picBox" + num);
+        var uPic = document.getElementById("userPic" + num);
+        var layerBtn = document.getElementById("picLayerBtn" + num);
+        var delBtn = document.getElementById("picDelBtn" + num);
+
+        uPic.src = e.target.result;
+        pBox.style.display = "block";
+        pBox.style.width = "180px";
+        pBox.style.left = defaultPicPositions[num].left;
+        pBox.style.top = defaultPicPositions[num].top;
+        picBehindState[num] = false;
+        pBox.style.zIndex = "10";
+
+        layerBtn.style.display = "inline-block";
+        layerBtn.innerText = "Upar";
+        delBtn.style.display = "inline-block";
       };
       reader.readAsDataURL(file);
     }
 
-    function togglePicLayer() {
-      isPicBehind = !isPicBehind;
-      var btn = document.getElementById("picLayerBtn");
-      if (isPicBehind) {
-        picBox.style.zIndex = "1";
-        btn.innerText = "Pic: Text Ke Neeche";
+    function togglePicLayer(num) {
+      picBehindState[num] = !picBehindState[num];
+      var pBox = document.getElementById("picBox" + num);
+      var btn = document.getElementById("picLayerBtn" + num);
+      if (picBehindState[num]) {
+        pBox.style.zIndex = "1";
+        btn.innerText = "Neeche";
       } else {
-        picBox.style.zIndex = "10";
-        btn.innerText = "Pic: Text Ke Upar";
+        pBox.style.zIndex = "10";
+        btn.innerText = "Upar";
       }
     }
 
-    function removePic() {
-      picBox.style.display = "none";
-      userPic.src = "";
-      document.getElementById("picInput").value = "";
-      document.getElementById("picLayerBtn").style.display = "none";
-      document.getElementById("picDelBtn").style.display = "none";
+    function removePic(num) {
+      document.getElementById("picBox" + num).style.display = "none";
+      document.getElementById("userPic" + num).src = "";
+      document.getElementById("picInput" + num).value = "";
+      document.getElementById("picLayerBtn" + num).style.display = "none";
+      document.getElementById("picDelBtn" + num).style.display = "none";
     }
 
     function changeQRSize(step) {
@@ -456,7 +470,7 @@
       var offsetY = 0;
 
       el.addEventListener("mousedown", function(e) {
-        if (e.target === picResize) return;
+        if (e.target.classList.contains("pic-resize")) return;
         isDragging = true;
         var pageRect = legalPage.getBoundingClientRect();
         var boxRect = el.getBoundingClientRect();
@@ -491,15 +505,15 @@
       });
     }
 
-    (function enablePicResize() {
+    function enablePicResize(boxEl, handleEl) {
       var isResizing = false;
       var startX = 0;
       var startWidth = 0;
 
-      picResize.addEventListener("mousedown", function(e) {
+      handleEl.addEventListener("mousedown", function(e) {
         isResizing = true;
         startX = e.clientX;
-        startWidth = picBox.offsetWidth;
+        startWidth = boxEl.offsetWidth;
         e.stopPropagation();
         e.preventDefault();
       });
@@ -508,16 +522,21 @@
         if (!isResizing) return;
         var newWidth = startWidth + (e.clientX - startX);
         newWidth = Math.max(30, newWidth);
-        picBox.style.width = newWidth + "px";
+        boxEl.style.width = newWidth + "px";
       });
 
       document.addEventListener("mouseup", function() {
         isResizing = false;
       });
-    })();
+    }
 
     makeDraggable(qrBox);
-    makeDraggable(picBox);
+    for (var i = 1; i <= 3; i++) {
+      var pBox = document.getElementById("picBox" + i);
+      var pHandle = document.getElementById("picResize" + i);
+      makeDraggable(pBox);
+      enablePicResize(pBox, pHandle);
+    }
     updateQR();
   </script>
 
